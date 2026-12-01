@@ -48,6 +48,7 @@
 	} from '$lib/utils/touch-input-dispatch';
 	import { isLocalAppDeployment } from '$lib/utils/offline-deployment';
 	import { IsMobile } from '$lib/hooks/is-mobile.svelte.js';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { inputMode, watchInputMode } from '$lib/hooks/input-mode.svelte';
 	import { resolveOverlaps, type Rect } from '$lib/utils/touch-layout-solver';
 	import { detectPlayers, mentionsTwoPlayers } from '$lib/utils/touch-players';
@@ -90,6 +91,12 @@
 	} = $props();
 
 	const isMobile = new IsMobile();
+	/*
+	 * Any touchscreen, whatever the width: 2-in-1s and Linux tablets are wider than the
+	 * mobile breakpoint, so without this they never got Console, not even the
+	 * "cannot reach this game" note.
+	 */
+	const hasTouchscreen = new MediaQuery('any-pointer: coarse');
 	const dispatcher = new KeyDispatcher();
 
 	let injectable = $state(false);
@@ -267,6 +274,7 @@
 			config.availability !== 'off' &&
 			(config.availability === 'always' ||
 				isMobile.current ||
+				hasTouchscreen.current ||
 				isLocalAppDeployment() ||
 				injectable ||
 				canUseTouchBridge(playerUrl) ||
